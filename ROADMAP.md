@@ -77,6 +77,7 @@ Start with solid-color geometry and one light. Avoid adding a general-purpose mo
 - [x] Implement acceleration, deceleration, and a predictable jump arc.
 - [x] Add coyote time and jump input buffering.
 - [x] Implement ground checks, collision, water/fall detection, and safe respawning.
+- [x] Add shared solid-scenery geometry, rotated-box and rounded-footprint collision, edge sliding, jump clearance, landing support, and ceiling contact. Keep the portal opening passable and its masonry solid.
 - [x] Add landing feedback and a persistent grounding shadow.
 - [x] Keep camera rotation fixed and validate framing against the design brief; use bounded following only if playtesting requires it.
 - [x] Centralize movement and camera tuning values.

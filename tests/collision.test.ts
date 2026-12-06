@@ -9,8 +9,12 @@ const worldBody=(x:number,z:number,vx:number,vz:number,y=0):Body=>({x,y,z,vx,vz}
 const step=(g:Game,n:number,input=idle)=>{for(let i=0;i<n;i++)g.update(1/60,input)};
 
 test('actual pillars stop the explorer from either side at every orientation',()=>{
-  const solids=activeSolids(new Set());
   for(const a of areas)for(const side of [-1,1])for(const approach of [-1,1]){
+    const center=at(a,6.3,side*1.55);
+    // Isolate the actual pillar assembly so neighboring shrubs cannot legitimately
+    // redirect this head-on approach into a slide around it.
+    const solids=activeSolids(new Set()).filter(s=>Math.hypot(s.x-center[0],s.z-center[2])<.01);
+    assert.equal(solids.length,3);
     const start=at(a,6.3+approach*1.2,side*1.55);
     const b=worldBody(start[0],start[2],-approach*Math.sin(a.angle)*3,-approach*Math.cos(a.angle)*3);
     moveAgainstSolids(b,1,solids);

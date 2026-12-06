@@ -81,10 +81,11 @@ Browser engine automation is not a substitute for testing actual Safari/iOS devi
 | `src/game/audio.ts` | Synthesized cues, ambient notes, portal hum, settings |
 | `src/render/renderer.ts` | WebGL2 shaders, indexed instancing, camera, primitive meshes |
 | `src/world/island.ts` | Area layout, surfaces, traps, static scenery |
+| `src/world/collision.ts` | Solid scenery footprints, edge sliding, landing support, ceiling contact |
 | `src/world/scene.ts` | Player animation, portal stages, shortcuts, particles |
 | `src/style.css` | Responsive HUD, onboarding, pause and result screens |
 
-Movement tuning lives in `tuning` in `simulation.ts`. Area positions, gaps, and trap placement live in `island.ts`. Platform top surfaces are flat by design; scenery is decorative and has no blocking collision. This keeps the controller specific to this slice rather than building a general-purpose physics engine.
+Movement tuning lives in `tuning` in `simulation.ts`. Area positions, gaps, and trap placement live in `island.ts`. Solid scenery is explicitly tagged in the shared geometry definitions: pillars, ruins, portal masonry, bushes, trees, rocks, decorative crystals, and opened bridge posts block the explorer. Oriented boxes and rounded footprints allow sliding around corners; jump height determines whether an obstacle can be cleared or landed on. Paving, shallow plinths, flowers, and visual effects remain non-blocking. The portal has separate frame colliders and a clear opening; escape requires entering that opening after collecting all five crystals.
 
 See [GAME_DESIGN.md](./GAME_DESIGN.md) for the game brief and [ROADMAP.md](./ROADMAP.md) for completed implementation work and remaining validation.
 
