@@ -1,4 +1,6 @@
 import type { Color, Item, Vec3 } from '../render/renderer';
+import { terrainDetail } from './terrain-detail';
+import { leafyShrub, leafyTree } from './vegetation';
 export interface Area { id:number; name:string; hint:string; angle:number; color:Color; ground:Color; spans:[number,number][]; crystal:number; }
 export interface Trap { area:number; r:number; type:'spikes'|'steam'; offset:number; }
 export const areas:Area[]=[
@@ -51,8 +53,7 @@ export function buildIsland():Item[]{
       add('box',at(a,(start+end)/2,0,-1.12),[4,2.2,end-start],[a.ground[0]*.65,a.ground[1]*.68,a.ground[2]*.65],a.angle);
       add('box',at(a,(start+end)/2,0,-.12),[4,.24,end-start],a.ground,a.angle);
       for(let r=start+.6;r<end-.3;r+=1.15){add('box',at(a,r,0,.025),[1.65,.055,.9],a.id===3?[.57,.56,.47]:stone,a.angle+(rand()-.5)*.09)}
-      // Small edging stones keep the walkable silhouette clear.
-      for(let r=start+.2;r<end;r+=1.3)for(const side of [-1,1])add('box',at(a,r,side*1.9,.07),[.22,.14,.85],[a.ground[0]*1.1,a.ground[1]*1.1,a.ground[2]*1.1],a.angle);
+      // The coastline dressing supplies a natural lip instead of stone rails.
     }
     add('cylinder',at(a,a.crystal,0,.1),[1.55,.2,1.55],darkStone);
     add('cylinder',at(a,a.crystal,0,.23),[1.22,.13,1.22],stone);
@@ -69,28 +70,28 @@ export function buildIsland():Item[]{
       const p=at(a,r,l),size=.18+rand()*.3;
       if(i%5===0){solid('sphere',[p[0],.17,p[2]],[size*1.8,.38,size*1.5],darkStone)}
       else if(a.id===4){solid('crystal',[p[0],size*.6,p[2]],[size,size*1.5,size],a.color,rand()*6,.1)}
-      else {solid('cone',[p[0],size*.45,p[2]],[size,.7*size,size],a.id===3?[.65,.39,.24]:[.27,.48,.3]);if(i%3===0)add('sphere',[p[0],size*.9,p[2]],[.17,.14,.17],a.color)}
+      else {items.push(...leafyShrub(p[0],p[2],size,a.id===3));if(i%3===0)add('sphere',[p[0],size*.9,p[2]],[.17,.14,.17],a.color)}
     }
     // A little ruin at each outer corner, low enough to preserve sightlines.
     solid('box',at(a,18.5,-1.15,.32),[1.1,.64,.65],stone,a.angle);
     solid('box',at(a,18.45,-1.15,.73),[.9,.18,.6],stone,a.angle+.13);
     for(const side of [-1,1]){
-      const p=at(a,18,side*2.5),col:Color=a.id===4?[.53,.43,.65]:a.id===3?[.5,.46,.28]:[.34,.55,.33];
+      const p=at(a,18,side*2.5);
       solid('sphere',[p[0],.12,p[2]],[1.1,.26,.8],darkStone);
       if(a.id===4){solid('crystal',[p[0],.85,p[2]],[.5,1.45,.5],a.color,.2,.1);solid('crystal',[p[0]+.35,.4,p[2]],[.3,.7,.3],a.color,-.4)}
       else if(a.id===3){for(let i=0;i<3;i++)solid('box',[p[0]+i*.16,.3+i*.2,p[2]],[.5,.6+i*.4,.55],darkStone,a.angle+i*.15);add('sphere',[p[0],1.1,p[2]],[.27,.4,.27],a.color,0,.8)}
-      else{solid('box',[p[0],.4,p[2]],[.18,.8,.18],[.37,.35,.23]);solid('cone',[p[0],1.05,p[2]],[1.25,1.45,1.25],col);solid('cone',[p[0],1.65,p[2]],[.9,1.1,.9],[col[0]+.07,col[1]+.07,col[2]+.04])}
+      else{items.push(...leafyTree(p[0],p[2],true,a.id===0))}
     }
   }
   // Vegetation grows only at the edge of the clearing.
   for(let i=0;i<28;i++){
     const angle=rand()*Math.PI*2,r=4.5+rand()*.8,x=Math.sin(angle)*r,z=Math.cos(angle)*r;
     if(areas.some(a=>{const p=local(a,x,z);return p.r>3&&Math.abs(p.l)<2}))continue;
-    solid('box',[x,.3,z],[.16,.6,.16],[.36,.36,.23]);
-    solid('cone',[x,.8,z],[1,1.15,1],[.31,.53,.35]);solid('cone',[x,1.25,z],[.7,.95,.7],[.43,.64,.4]);
+    items.push(...leafyTree(x,z,false,i%3===0));
   }
   // Decorative offshore rocks never masquerade as landing platforms.
   for(let i=0;i<24;i++){const angle=rand()*Math.PI*2,r=22+rand()*8;add('sphere',[Math.sin(angle)*r,-1.25,Math.cos(angle)*r],[1+rand()*1.2,1,1+rand()*1.6],[.29,.45,.42])}
   items.push(...portalFrame());
+  items.push(...terrainDetail(areas,(x,z)=>onGround(x,z,new Set())));
   return items;
 }

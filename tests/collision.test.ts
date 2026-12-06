@@ -25,7 +25,7 @@ test('actual pillars stop the explorer from either side at every orientation',()
 });
 
 test('bushes, rocks, and crystal scenery receive rounded blocking footprints',()=>{
-  for(const shape of ['cone','sphere','crystal']){
+  for(const shape of ['foliage','sphere','crystal']){
     const item=buildIsland().find(i=>i.solid&&i.shape===shape&&i.pos[1]<.6)!;
     assert.ok(item,`${shape} has solid scenery`);
     const solid=solidFromItem(item),b=worldBody(solid.x-2,solid.z,4,0);

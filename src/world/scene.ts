@@ -1,10 +1,11 @@
 import type { Color, Item, Vec3 } from '../render/renderer';
 import type { Game, GameEvent } from '../game/simulation';
+import { weatherArchitecture } from './architecture';
 import { areas, at, buildIsland, bridgePosts, portalPoint, portalYaw, darkStone, mint, onGround, stone, traps, trapState } from './island';
 interface Particle {pos:Vec3;velocity:Vec3;color:Color;age:number;life:number;size:number}
 interface Trail {start:Vec3;age:number;color:Color}
 export class Scene {
-  staticItems=buildIsland();particles:Particle[]=[];trails:Trail[]=[];visualTime=0;
+  staticItems=weatherArchitecture(buildIsland());particles:Particle[]=[];trails:Trail[]=[];visualTime=0;
   reset(){this.particles=[];this.trails=[]}
   event(e:GameEvent){
     if(e.type==='pickup'&&e.area!==undefined){const a=areas[e.area];this.trails.push({start:at(a,a.crystal,0,1.3),age:0,color:a.color});this.burst([e.x,1,e.z],a.color,22)}

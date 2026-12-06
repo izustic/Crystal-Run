@@ -146,7 +146,10 @@ safe → warning → active → safe
 - [x] Create a readable explorer silhouette and lively run cycle.
 - [x] Polish jumping, landing, damage, and recovery feedback.
 - [x] Establish shared pale stonework and vegetation shapes.
+- [x] Weather the existing architecture with bevelled chipped blocks, masonry joints, broken ruin caps, pillar grooves, shallow paving courses and moss without changing gameplay geometry.
+- [x] Add programmatic pointed leaf fans, layered green crowns, flared bark, hanging leaves and shrubs within existing vegetation footprints.
 - [x] Distinguish areas through accent colors, scenery, and arrangement.
+- [x] Dress the original island terraces with faceted coastal rock, layered ledges, moss, ground cover and shoreline foam while preserving the five routes and their collision geometry.
 - [x] Add saturated water and strong separation between safe ground, gaps, and hazards.
 - [x] Animate hovering crystals, pickup bursts, and energy trails to the portal.
 - [x] Implement progressive symbol illumination, arch lighting, ring rotation, gathering energy, and the active portal surface.

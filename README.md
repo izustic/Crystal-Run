@@ -81,6 +81,9 @@ Browser engine automation is not a substitute for testing actual Safari/iOS devi
 | `src/game/audio.ts` | Synthesized cues, ambient notes, portal hum, settings |
 | `src/render/renderer.ts` | WebGL2 shaders, indexed instancing, camera, primitive meshes |
 | `src/world/island.ts` | Area layout, surfaces, traps, static scenery |
+| `src/world/architecture.ts` | Render-only chipped masonry, stone courses, worn paving and moss; retains original collision layout |
+| `src/world/vegetation.ts` | Procedural layered trees, hanging foliage, bark and leafy shrubs |
+| `src/world/terrain-detail.ts` | Cosmetic fractured cliffs, recessed ledges, shoreline foam, moss and ground cover |
 | `src/world/collision.ts` | Solid scenery footprints, edge sliding, landing support, ceiling contact |
 | `src/world/scene.ts` | Player animation, portal stages, shortcuts, particles |
 | `src/style.css` | Responsive HUD, onboarding, pause and result screens |

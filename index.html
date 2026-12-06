@@ -21,7 +21,13 @@
   </div>
   <div id="area" class="area" hidden><span class="eyebrow" id="area-number">THE HEART OF THE ISLAND</span><h2 id="area-name">The sleeping portal</h2><p id="area-hint">Five crystals will bring it back to life.</p></div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <div id="intro" class="overlay">
+  <div id="cinematic" hidden aria-label="Island introduction">
+    <div class="cinema-bar cinema-top"></div><div class="cinema-bar cinema-bottom"></div>
+    <div id="cinema-fade"></div>
+    <p id="cinema-caption" aria-live="polite"></p>
+    <div class="cinema-actions"><button id="cinema-sound">Enable music</button><button id="skip-intro">Skip intro <span aria-hidden="true">↗</span></button></div>
+  </div>
+  <div id="intro" class="overlay" hidden>
     <section class="intro-card"><span class="eyebrow">SOMEWHERE BEYOND THE TIDE</span><h2>Find the light.<br /><em>Find your way home.</em></h2><p>An ancient island. A sleeping portal.<br />Gather five crystals to awaken your way out.</p><button id="start" class="primary">Begin adventure <span>↗</span></button><div class="intro-meta"><span>5 CRYSTALS</span><span>3 LIVES</span><span>ONE WAY HOME</span></div><div class="instructions"><span><kbd>W A S D</kbd> or <kbd>↑ ← ↓ →</kbd> move</span><span><kbd>SPACE</kbd> jump</span></div><p class="touch-note">On touch screens, use the movement pad and jump button.</p></section>
   </div>
   <div id="modal" class="overlay" hidden><section class="result-card"><span id="result-label" class="eyebrow"></span><h2 id="result-title"></h2><p id="result-copy"></p><div id="results"></div><button id="resume" class="primary" hidden>Keep exploring <span>↗</span></button><button id="retry" class="primary">Try again <span>↗</span></button><label class="volume">Sound level <input id="volume" type="range" min="0" max="100" value="55" /></label></section></div>
