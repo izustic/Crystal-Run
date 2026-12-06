@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#123f49" />
+  <meta name="description" content="Five lost crystals. One way home. Explore a tiny island of ancient ruins in a handcrafted browser adventure." />
+  <title>Crystal Run — A little island adventure</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+</head>
+<body>
+  <canvas id="world" aria-label="Crystal Run island. Use WASD or arrow keys to move and Space to jump."></canvas>
+  <div class="vignette"></div>
+  <header>
+    <div class="brand"><span class="eyebrow">A LITTLE ISLAND ADVENTURE</span><h1>Crystal <i>Run</i><span class="diamond">◇</span></h1></div>
+    <div class="top-actions"><button id="sound" class="icon-button" aria-label="Mute sound" title="Toggle sound">♫</button><button id="pause" class="icon-button" aria-label="Pause game" title="Pause (Esc)">Ⅱ</button></div>
+  </header>
+  <div id="hud" class="hud" hidden>
+    <div class="crystal-meter"><span class="crystal-icon">◆</span><div><span class="eyebrow">CRYSTALS FOUND</span><strong id="count">0 <small>/ 5</small></strong></div><div id="sockets" class="sockets" aria-hidden="true"></div></div>
+    <div class="life-meter"><span class="eyebrow">CHANCES TO GET HOME</span><span id="lives" aria-label="3 lives">♥ ♥ ♥</span></div>
+  </div>
+  <div id="area" class="area" hidden><span class="eyebrow" id="area-number">THE HEART OF THE ISLAND</span><h2 id="area-name">The sleeping portal</h2><p id="area-hint">Five crystals will bring it back to life.</p></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="intro" class="overlay">
+    <section class="intro-card"><span class="eyebrow">SOMEWHERE BEYOND THE TIDE</span><h2>Find the light.<br /><em>Find your way home.</em></h2><p>An ancient island. A sleeping portal.<br />Gather five crystals to awaken your way out.</p><button id="start" class="primary">Begin adventure <span>↗</span></button><div class="intro-meta"><span>5 CRYSTALS</span><span>3 LIVES</span><span>ONE WAY HOME</span></div><div class="instructions"><span><kbd>W A S D</kbd> or <kbd>↑ ← ↓ →</kbd> move</span><span><kbd>SPACE</kbd> jump</span></div><p class="touch-note">On touch screens, use the movement pad and jump button.</p></section>
+  </div>
+  <div id="modal" class="overlay" hidden><section class="result-card"><span id="result-label" class="eyebrow"></span><h2 id="result-title"></h2><p id="result-copy"></p><div id="results"></div><button id="resume" class="primary" hidden>Keep exploring <span>↗</span></button><button id="retry" class="primary">Try again <span>↗</span></button><label class="volume">Sound level <input id="volume" type="range" min="0" max="100" value="55" /></label></section></div>
+  <footer><span class="footer-mark">✦</span><span id="footer-text">A small world. A way home.</span><span class="controls"><kbd>WASD</kbd> move <kbd>SPACE</kbd> jump <kbd>ESC</kbd> pause</span></footer>
+  <div id="touch" hidden><div id="stick" aria-label="Movement joystick"><div id="stick-knob"></div></div><button id="jump" aria-label="Jump">↑<span>JUMP</span></button></div>
+  <pre id="debug" hidden></pre>
+  <noscript><div class="fatal">Crystal Run needs JavaScript enabled to play.</div></noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
