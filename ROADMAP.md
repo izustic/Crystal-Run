@@ -145,6 +145,7 @@ safe → warning → active → safe
 
 - [x] Create a readable explorer silhouette and lively run cycle.
 - [x] Polish jumping, landing, damage, and recovery feedback.
+- [x] Add a detailed procedural explorer with wide hat, teal scarf, satchel and boots; articulate idle/walk/jump/pickup poses and synthesize synchronized footsteps, jump effort, pickup cheers and fall/damage cries.
 - [x] Establish shared pale stonework and vegetation shapes.
 - [x] Weather the existing architecture with bevelled chipped blocks, masonry joints, broken ruin caps, pillar grooves, shallow paving courses and moss without changing gameplay geometry.
 - [x] Add programmatic pointed leaf fans, layered green crowns, flared bark, hanging leaves and shrubs within existing vegetation footprints.
@@ -154,6 +155,7 @@ safe → warning → active → safe
 - [x] Animate hovering crystals, pickup bursts, and energy trails to the portal.
 - [x] Implement progressive symbol illumination, arch lighting, ring rotation, gathering energy, and the active portal surface.
 - [x] Animate shortcut opening and the final escape.
+- [x] Stage a 10.5-second ending: camera approach, an energy-wrapped walk through the portal, restored-island pullback, then victory. Lock movement and the completion timer during the sequence, retain either-side portal entry, and use a stationary camera with reduced motion.
 - [x] Check visibility from the gameplay camera after adding scenery and effects.
 
 Use procedural or lightweight custom mesh data initially. Keep tested collision shapes and traversal distances stable during the art pass.
@@ -163,6 +165,7 @@ Use procedural or lightweight custom mesh data initially. Keep tested collision 
 ## Phase 8 — Audio and interface
 
 - [x] Initialize/resume audio after a player interaction.
+- [x] Add a skippable 24-second opening using the live island, a portal approach, five shrine reveals, synthesized atmospheric music, and a fade into the menu. Include replay, Escape to skip, and reduced-motion handling; music is enabled by user interaction.
 - [x] Add crystal chimes, spike rattles, steam warnings, damage feedback, and restrained ambience.
 - [x] Introduce the portal hum at three crystals and build toward full activation.
 - [x] Add a resonant activation sound and a celebratory final-return music cue.
@@ -197,6 +200,7 @@ Use procedural or lightweight custom mesh data initially. Keep tested collision 
 ## Phase 10 — Static deployment
 
 - [x] Produce a static distribution containing HTML, JavaScript, CSS, and local assets.
+- [x] Add a single-file offline production export (`npm run export:single`) with embedded script, styles and favicon; verify isolated `file://` loading with networking disabled.
 - [ ] Configure HTTPS and correct asset MIME types on the selected host.
 - [ ] Verify asset paths work at the intended root or subdirectory URL.
 - [ ] Use compressed delivery and cacheable, versioned assets where supported.

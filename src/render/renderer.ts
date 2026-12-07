@@ -1,7 +1,7 @@
 export type Vec3 = [number, number, number];
 export type Color = [number, number, number];
-export type Shape = 'box' | 'cylinder' | 'cone' | 'crystal' | 'sphere' | 'rock' | 'foliage' | 'masonry';
-export interface Item { shape: Shape; pos: Vec3; scale: Vec3; color: Color; yaw?: number; alpha?: number; glow?: number; solid?: boolean; }
+export type Shape = 'box' | 'cylinder' | 'cone' | 'crystal' | 'sphere' | 'rock' | 'foliage' | 'masonry' | 'scarf';
+export interface Item { shape: Shape; pos: Vec3; scale: Vec3; color: Color; yaw?: number; pitch?:number; alpha?: number; glow?: number; solid?: boolean; }
 const sub=(a:Vec3,b:Vec3):Vec3=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const cross=(a:Vec3,b:Vec3):Vec3=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const unit=(v:Vec3):Vec3=>{const l=Math.hypot(...v)||1;return v.map(n=>n/l) as Vec3};
@@ -26,6 +26,9 @@ function geometry(shape:Shape){
     for(const f of [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]])quad(v[f[0]],v[f[1]],v[f[2]],v[f[3]]);
   }else if(shape==='crystal'){
     for(let i=0;i<6;i++){const a=i*Math.PI/3,b=(i+1)*Math.PI/3;const p:Vec3=[Math.cos(a)*.5,0,Math.sin(a)*.5],q:Vec3=[Math.cos(b)*.5,0,Math.sin(b)*.5];tri([0,.85,0],q,p);tri([0,-.65,0],p,q)}
+  }else if(shape==='scarf'){
+    const a:Vec3=[-.5,.5,0],b:Vec3=[.5,.5,0],tip:Vec3=[0,-.5,.15],fold:Vec3=[0,.35,.5];
+    tri(a,tip,fold);tri(fold,tip,b);tri(a,fold,b);tri(a,b,tip);
   }else if(shape==='masonry'){
     // Unequal corner cuts and shallow bevels, kept inside a unit block.
     const outline=[[-.5,-.34],[-.34,-.5],[.39,-.5],[.5,-.39],[.5,.3],[.3,.5],[-.4,.5],[-.5,.4]];
@@ -100,7 +103,7 @@ export class Renderer {
     const compile=(type:number,source:string)=>{const shader=gl.createShader(type)!;gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader)||'Shader error');return shader};
     const program=gl.createProgram()!;gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'Renderer error');this.program=program;
     this.cameraLocation=gl.getUniformLocation(program,'camera');this.timeLocation=gl.getUniformLocation(program,'time');
-    for(const shape of ['box','cylinder','cone','crystal','sphere','rock','foliage','masonry'] as Shape[]){
+    for(const shape of ['box','cylinder','cone','crystal','sphere','rock','foliage','masonry','scarf'] as Shape[]){
       const source=geometry(shape),unique:number[]=[],indices:number[]=[],lookup=new Map<string,number>();
       for(let i=0;i<source.length;i+=6){const vertex=Array.from(source.slice(i,i+6)),key=vertex.join(',');let index=lookup.get(key);if(index===undefined){index=unique.length/6;lookup.set(key,index);unique.push(...vertex)}indices.push(index)}
       const vao=gl.createVertexArray()!;gl.bindVertexArray(vao);
@@ -125,7 +128,7 @@ export class Renderer {
         const group=items.filter(i=>i.shape===shape&&((i.alpha??1)<1)===transparent);if(!group.length)continue;
         if(transparent)group.sort((a,b)=>(b.pos[0]+b.pos[2]+b.pos[1])-(a.pos[0]+a.pos[2]+a.pos[1]));
         const data=new Float32Array(group.length*21);
-        group.forEach((it,i)=>{const [x,y,z]=it.pos,[sx,sy,sz]=it.scale,c=Math.cos(it.yaw||0),s=Math.sin(it.yaw||0);data.set([c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,x,y,z,1,...it.color,it.alpha??1,it.glow??0],i*21)});
+        group.forEach((it,i)=>{const [x,y,z]=it.pos,[sx,sy,sz]=it.scale,c=Math.cos(it.yaw||0),s=Math.sin(it.yaw||0),cp=Math.cos(it.pitch||0),sp=Math.sin(it.pitch||0);data.set([c*sx,0,-s*sx,0,s*sp*sy,cp*sy,c*sp*sy,0,s*cp*sz,-sp*sz,c*cp*sz,0,x,y,z,1,...it.color,it.alpha??1,it.glow??0],i*21)});
         gl.bindVertexArray(mesh.vao);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.drawElementsInstanced(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0,group.length);this.drawCalls++;
       }
     }gl.depthMask(true);

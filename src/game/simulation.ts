@@ -1,5 +1,6 @@
 import { areas, areaAt, at, onGround, portalYaw, trapHit, trapState, traps, local } from '../world/island';
 import { activeSolids, ceilingHeight, moveAgainstSolids, supportHeight } from '../world/collision';
+import { ending, ease } from './ending';
 export const tuning={speed:3.65,acceleration:23,gravity:18,jumpSpeed:6.7,coyote:.12,buffer:.15,protection:1.8,pathAssistAngle:Math.PI/4};
 export type State='ready'|'playing'|'respawning'|'escaping'|'won'|'lost';
 export interface Input {x:number;y:number;jump:boolean}
@@ -29,6 +30,7 @@ export function movementDirection(x:number,z:number,input:Input,collected:Set<nu
   return {x:dx*strength,z:dz*strength};
 }
 export class Game {
+  private escapeStart={x:0,y:0,z:0,side:1};
   state:State='ready';paused=false;time=0;elapsed=0;life=3;collected=new Set<number>();checkpoint:[number,number]=[spawn[0],spawn[2]];area=-1;protection=0;stateTime=0;coyote=0;buffer=0;events:GameEvent[]=[];shortcutTimes=new Map<number,number>();
   player:Player={x:spawn[0],y:0,z:spawn[2],vx:0,vz:0,vy:0,grounded:true,yaw:areas[0].angle};
   start(){this.state='playing';this.paused=false;this.time=0;this.elapsed=0;this.life=3;this.collected.clear();this.shortcutTimes.clear();this.checkpoint=[spawn[0],spawn[2]];this.area=-1;this.protection=0;this.stateTime=0;this.coyote=0;this.buffer=0;this.events=[];this.player={x:spawn[0],y:0,z:spawn[2],vx:0,vz:0,vy:0,grounded:true,yaw:areas[0].angle}}
@@ -37,7 +39,13 @@ export class Game {
   update(dt:number,input:Input){
     if(this.paused||this.state==='won'||this.state==='lost'||this.state==='ready')return;
     const oldTime=this.time;this.time+=dt;this.stateTime+=dt;this.protection=Math.max(0,this.protection-dt);
-    if(this.state==='escaping'){this.player.y+=dt*.9;if(this.stateTime>1.8){this.state='won';this.emit('win')}return}
+    if(this.state==='escaping'){
+      const p=this.player,start=this.escapeStart,f=ease((this.stateTime-ending.approach)/(ending.walkEnd-ending.approach));
+      const targetX=-Math.sin(portalYaw)*start.side*.95,targetZ=-Math.cos(portalYaw)*start.side*.95;
+      const x=start.x+(targetX-start.x)*f,z=start.z+(targetZ-start.z)*f;
+      p.vx=(x-p.x)/dt;p.vz=(z-p.z)/dt;p.x=x;p.z=z;p.y=start.y*(1-ease(this.stateTime/ending.approach));p.grounded=true;
+      if(this.stateTime>=ending.duration){this.state='won';p.vx=0;p.vz=0;this.emit('win')}return;
+    }
     this.elapsed+=dt;
     if(this.state==='respawning'){
       if(this.stateTime>.65){this.player.x=this.checkpoint[0];this.player.z=this.checkpoint[1];this.player.y=0;this.player.grounded=true;this.state='playing';this.stateTime=0;this.protection=tuning.protection}return;
@@ -68,6 +76,9 @@ export class Game {
     if(trapHit(p.x,p.y,p.z,this.time)&&this.protection<=0){this.damage();return}
     for(const a of areas){const c=at(a,a.crystal);if(!this.collected.has(a.id)&&Math.hypot(p.x-c[0],p.z-c[2])<.85&&p.y>-.15&&p.y<2){this.collected.add(a.id);this.shortcutTimes.set(a.id,this.time);this.emit('pickup',a.id)}}
     const portalX=Math.cos(portalYaw)*p.x-Math.sin(portalYaw)*p.z,portalZ=Math.sin(portalYaw)*p.x+Math.cos(portalYaw)*p.z;
-    if(this.collected.size===5&&Math.abs(portalX)<.65&&Math.abs(portalZ)<.35&&p.y>=0&&p.y<.8){this.state='escaping';this.stateTime=0;p.x=0;p.z=0;p.vx=0;p.vz=0;this.emit('pickup',undefined,'escape')}
+    if(this.collected.size===5&&Math.abs(portalX)<.65&&Math.abs(portalZ)<.35&&p.y>=0&&p.y<.8){
+      const side=Math.sign(portalZ)||-Math.sign(Math.sin(portalYaw)*p.vx+Math.cos(portalYaw)*p.vz)||1;
+      this.escapeStart={x:p.x,y:p.y,z:p.z,side};this.state='escaping';this.stateTime=0;p.yaw=portalYaw+(side>0?Math.PI:0);p.vx=0;p.vz=0;p.vy=0;this.emit('pickup',undefined,'escape');
+    }
   }
 }

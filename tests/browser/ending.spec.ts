@@ -1,0 +1,20 @@
+import {test,expect} from '@playwright/test';
+test('portal ending approaches, crosses, pulls back, then shows victory and resets',async({page})=>{
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/?debug');await page.getByRole('button',{name:'Skip intro'}).click();
+  await page.getByRole('button',{name:'Begin adventure'}).click();
+  await page.evaluate(()=>{const g=(window as any).__crystal.game;g.collected=new Set([0,1,2,3,4]);Object.assign(g.player,{x:0,z:.2,y:0,vx:0,vz:0})});
+  await expect(page.locator('body')).toHaveClass(/ending-playing/);
+  await expect(page.locator('#hud')).toBeHidden();await expect(page.locator('#modal')).toBeHidden();
+  const time=await page.evaluate(()=>(window as any).__crystal.game.elapsed);
+  await page.waitForTimeout(3000);await page.screenshot({path:`test-results/ending-crossing-${test.info().project.name}.png`});
+  expect(await page.evaluate(()=>(window as any).__crystal.game.state)).toBe('escaping');
+  await expect(page.locator('#cinema-caption')).toHaveText('Five lights. An island restored.',{timeout:5000});
+  await expect(page.locator('#modal')).toBeHidden();
+  await expect(page.getByText('You found your way.')).toBeVisible({timeout:10000});
+  expect(await page.evaluate(()=>(window as any).__crystal.game.elapsed)).toBe(time);
+  await expect(page.locator('#cinematic')).toBeHidden();
+  await page.getByRole('button',{name:'Explore again'}).click();
+  await expect(page.locator('#hud')).toBeVisible();await expect(page.locator('body')).not.toHaveClass(/ending-playing/);
+  expect(await page.evaluate(()=>(window as any).__crystal.game.collected.size)).toBe(0);expect(errors).toEqual([]);
+});

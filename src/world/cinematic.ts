@@ -1,6 +1,13 @@
 import type { CameraPose, Vec3 } from '../render/renderer';
 import { areas, at } from './island';
+import { ending } from '../game/ending';
 export const introDuration=24;
+export function endingShot(time:number,reducedMotion=false){
+  const close:CameraPose={target:[0,1,0],offset:[30,27,30],height:8.5,width:11};
+  const restored:CameraPose={target:[0,0,0],offset:[30,40,30],height:38,width:50};
+  const pose=reducedMotion?home:time<ending.approach?mix(home,close,time/ending.approach):time<ending.pullback?close:mix(close,restored,(time-ending.pullback)/(ending.duration-ending.pullback));
+  return {pose,caption:time<ending.walkEnd?'The portal remembers.':time<ending.pullback?'Your way home.':'Five lights. An island restored.'};
+}
 const smooth=(t:number)=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const mix=(a:CameraPose,b:CameraPose,t:number):CameraPose=>{
   t=smooth(t);const vector=(x:Vec3,y:Vec3)=>x.map((v,i)=>v+(y[i]-v)*t) as Vec3;

@@ -46,7 +46,19 @@ npm run preview
 
 Publish the contents of `dist/` to any static HTTPS host. Build command: `npm ci && npm run build`. Output directory: `dist`. No environment variables or secrets are needed. Relative asset URLs support both a domain root and a subdirectory. Serve HTML as `text/html`, JavaScript as `text/javascript` or `application/javascript`, CSS as `text/css`, and SVG as `image/svg+xml`.
 
-Enable gzip/Brotli on the host if available. Hashed files under `assets/` can use long immutable caching; keep `index.html` revalidated so releases take effect. Opening `index.html` directly with `file://` is not supported; use a web server.
+Enable gzip/Brotli on the host if available. Hashed files under `assets/` can use long immutable caching; keep `index.html` revalidated so releases take effect. The standard `dist/` build requires a web server. For direct offline opening, use the single-file export below.
+
+## Single-file offline export
+
+```sh
+npm run export:single
+```
+
+The result is **`dist-single/index.html`**. Copy that one file anywhere and open it in a modern WebGL2-capable browser, including by double-clicking it. No server, installation, internet connection, or accompanying files are required to play. JavaScript, CSS, and the favicon are embedded; all graphics and audio are still generated locally by the same production game code. Cinematics, character sounds, controls, and gameplay are preserved. Click **Enable music** or **Begin adventure** to unlock browser audio as usual.
+
+The normal hosted build remains available with `npm run build`. Re-run the export command after source changes. The exporter rejects unexpected extra output assets instead of silently producing an incomplete standalone file.
+
+Run `npm run test:offline` to rebuild and check the export in Chrome, Firefox, and WebKit. These checks copy only `index.html` to a temporary directory, open it using `file://` with networking disabled, and verify rendering, controls, cinematics, audio initialization, pause/resume, and absence of external requests or development hooks. No development server is started.
 
 No public deployment has been made: a hosting account/site destination has not been selected. Before release, complete a fresh run on the hosted URL and verify HTTPS, asset loading, sound after interaction, and retry.
 
@@ -81,6 +93,9 @@ Browser engine automation is not a substitute for testing actual Safari/iOS devi
 | `src/game/audio.ts` | Synthesized cues, ambient notes, portal hum, settings |
 | `src/render/renderer.ts` | WebGL2 shaders, indexed instancing, camera, primitive meshes |
 | `src/world/island.ts` | Area layout, surfaces, traps, static scenery |
+| `src/world/explorer.ts` | Procedural explorer details, articulated stride, jump tuck, idle breathing and pickup expression |
+| `src/world/cinematic.ts` | Opening camera sequence and ending close-up/pullback |
+| `src/game/ending.ts` | Shared 10.5-second ending timeline for crossing, disappearance and victory |
 | `src/world/architecture.ts` | Render-only chipped masonry, stone courses, worn paving and moss; retains original collision layout |
 | `src/world/vegetation.ts` | Procedural layered trees, hanging foliage, bark and leafy shrubs |
 | `src/world/terrain-detail.ts` | Cosmetic fractured cliffs, recessed ledges, shoreline foam, moss and ground cover |

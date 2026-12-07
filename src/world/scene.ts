@@ -1,20 +1,22 @@
 import type { Color, Item, Vec3 } from '../render/renderer';
 import type { Game, GameEvent } from '../game/simulation';
+import { explorerItems } from './explorer';
+import { ending, ease } from '../game/ending';
 import { weatherArchitecture } from './architecture';
 import { areas, at, buildIsland, bridgePosts, portalPoint, portalYaw, darkStone, mint, onGround, stone, traps, trapState } from './island';
 interface Particle {pos:Vec3;velocity:Vec3;color:Color;age:number;life:number;size:number}
 interface Trail {start:Vec3;age:number;color:Color}
 export class Scene {
-  staticItems=weatherArchitecture(buildIsland());particles:Particle[]=[];trails:Trail[]=[];visualTime=0;
-  reset(){this.particles=[];this.trails=[]}
+  staticItems=weatherArchitecture(buildIsland());particles:Particle[]=[];trails:Trail[]=[];visualTime=0;celebrate=0;
+  reset(){this.particles=[];this.trails=[];this.celebrate=0}
   event(e:GameEvent){
-    if(e.type==='pickup'&&e.area!==undefined){const a=areas[e.area];this.trails.push({start:at(a,a.crystal,0,1.3),age:0,color:a.color});this.burst([e.x,1,e.z],a.color,22)}
+    if(e.type==='pickup'&&e.area!==undefined){this.celebrate=1;const a=areas[e.area];this.trails.push({start:at(a,a.crystal,0,1.3),age:0,color:a.color});this.burst([e.x,1,e.z],a.color,22)}
     if(e.type==='damage')this.burst([e.x,e.y+.5,e.z],[1,.65,.43],18);
     if(e.type==='land')this.burst([e.x,.08,e.z],[.84,.85,.66],7);
   }
   burst(pos:Vec3,color:Color,count:number){for(let i=0;i<count;i++)this.particles.push({pos:[...pos],velocity:[(Math.random()-.5)*3,.8+Math.random()*2,(Math.random()-.5)*3],color,age:0,life:.4+Math.random()*.7,size:.05+Math.random()*.09})}
-  update(dt:number){this.visualTime+=dt;for(const p of this.particles){p.age+=dt;p.pos=p.pos.map((v,i)=>v+p.velocity[i]*dt) as Vec3;p.velocity[1]-=dt*2.5}this.particles=this.particles.filter(p=>p.age<p.life);for(const t of this.trails)t.age+=dt;this.trails=this.trails.filter(t=>t.age<1.8)}
-  items(game:Game):Item[]{
+  update(dt:number){this.visualTime+=dt;this.celebrate=Math.max(0,this.celebrate-dt*1.4);for(const p of this.particles){p.age+=dt;p.pos=p.pos.map((v,i)=>v+p.velocity[i]*dt) as Vec3;p.velocity[1]-=dt*2.5}this.particles=this.particles.filter(p=>p.age<p.life);for(const t of this.trails)t.age+=dt;this.trails=this.trails.filter(t=>t.age<1.8)}
+  items(game:Game,reducedMotion=false):Item[]{
     const items=[...this.staticItems],t=this.visualTime,count=game.collected.size;
     const add=(shape:Item['shape'],pos:Vec3,scale:Vec3,color:Color,yaw=0,glow=0,alpha=1)=>items.push({shape,pos,scale,color,yaw,glow,alpha});
     for(const a of areas){
@@ -56,19 +58,22 @@ export class Scene {
       for(let i=0;i<35;i++){const a=t*.45+i*2.4,r=.85*Math.sqrt(i/35),p=portal(Math.cos(a)*r,1.75+Math.sin(a)*r,.1+Math.sin(t+i)*.1);add('sphere',p,[.06,.06,.06],mint,0,1)}
       if(count===5){for(let i=0;i<12;i++){const y=.5+i*.19,width=1.9*Math.sqrt(Math.max(.1,1-((y-1.6)/1.3)**2));add('box',portal(0,y,.02),[width,.22,.08],[.35+Math.sin(t*2+i)*.1,.85,.71],yaw,1,.48)}add('cylinder',[0,.18,0],[3.2,.025,3.2],mint,0,1,.2)}
     }
-    // Explorer. The feet animate independently while the body stays responsive.
-    const p=game.player,speed=Math.hypot(p.vx,p.vz),walk=game.time*12,visible=game.state!=='won'&&game.state!=='lost'&&(game.protection<=0||Math.sin(t*30)>-.3);
-    if(onGround(p.x,p.z,game.collected))add('cylinder',[p.x,.065,p.z],[.72,.015,.58],[.09,.21,.2],0,0,.28);
-    if(visible){
-      const base=p.y+(game.state==='respawning'?.08:0),shrink=game.state==='escaping'?Math.max(.05,1-game.stateTime/1.8):1;
-      const body=(x:number,y:number,z:number):Vec3=>[p.x+(Math.cos(p.yaw)*x+Math.sin(p.yaw)*z)*shrink,base+y*shrink,p.z+(-Math.sin(p.yaw)*x+Math.cos(p.yaw)*z)*shrink];
-      const part=(shape:Item['shape'],pos:Vec3,scale:Vec3,color:Color)=>add(shape,pos,scale.map(n=>n*shrink) as Vec3,color,p.yaw);
-      const gait=p.grounded?Math.sin(walk)*Math.min(speed/3.65,1):.45;
-      for(const side of [-1,1]){part('box',body(side*.14,.19+Math.max(0,gait*side)*.1,gait*side*.13),[.18,.35,.22],[.22,.3,.28]);part('box',body(side*.14,.07,gait*side*.13+.06),[.2,.14,.3],[.22,.24,.21]);part('box',body(side*.34,.65,-gait*side*.13),[.13,.38,.15],[.85,.63,.33]);part('sphere',body(side*.34,.44,-gait*side*.13),[.14,.15,.14],[.87,.66,.45])}
-      part('box',body(0,.61,0),[.49,.5,.32],[.87,.63,.3]);part('box',body(0,.65,-.24),[.34,.36,.18],[.41,.39,.26]);
-      part('box',body(0,.88,.02),[.4,.11,.38],[.42,.73,.65]);part('box',body(.17,.7,.22),[.11,.27,.06],[.42,.73,.65]);
-      part('sphere',body(0,1.1,0),[.43,.45,.4],[.89,.7,.49]);part('cylinder',body(0,1.3,0),[.7,.08,.62],[.86,.77,.5]);part('cylinder',body(0,1.42,-.02),[.44,.22,.41],[.79,.68,.4]);part('cylinder',body(0,1.34,-.02),[.45,.055,.42],[.38,.36,.23]);
-      for(const side of [-1,1])part('box',body(side*.09,1.12,.19),[.04,.04,.025],[.16,.23,.23]);
+    const escaping=game.state==='escaping',exitTime=game.stateTime,p=game.player;
+    const explorer=explorerItems(game,t,this.celebrate,reducedMotion);
+    if(explorer.length&&onGround(p.x,p.z,game.collected))add('cylinder',[p.x,.065,p.z],[.72,.015,.58],[.09,.21,.2],0,0,.28);
+    items.push(...explorer);
+    if(escaping||game.state==='won'){
+      const intensity=Math.min(1,exitTime/.8)*(1-ease((exitTime-ending.vanish)/1.4));
+      for(let i=0;i<(reducedMotion?16:70);i++){
+        const phase=reducedMotion?i*.5:exitTime*2.3+i*.36,r=.5+.12*Math.sin(i*2.4),height=(i%18)/10;
+        add('sphere',[p.x+Math.cos(phase)*r,p.y+.15+height,p.z+Math.sin(phase)*r],[.045,.075,.045],i%3?mint:[.85,1,.78],0,1,intensity*.8);
+      }
+      // Soft outward wave after the crossing; no rapid flashes.
+      const wave=ease((exitTime-ending.walkEnd)/2);
+      if(wave>0&&wave<1)for(let i=0;i<60;i++){const a=i*Math.PI/30,r=1+wave*7;add('sphere',[Math.sin(a)*r,.16,Math.cos(a)*r],[.11,.035,.11],mint,0,1,(1-wave)*.55)}
+      for(const a of areas){
+        add('cylinder',at(a,a.crystal,0,.32),[1.6,.025,1.6],a.color,0,1,.25);
+      }
     }
     for(const particle of this.particles)add('sphere',particle.pos,[particle.size,particle.size,particle.size],particle.color,0,1,1-particle.age/particle.life);
     for(const trail of this.trails)for(let k=0;k<14;k++){const f=Math.max(0,Math.min(1,(trail.age-k*.025)/1.2)),pos:Vec3=[trail.start[0]*(1-f),trail.start[1]*(1-f)+2*f+Math.sin(f*Math.PI)*3,trail.start[2]*(1-f)];add('sphere',pos,[.09,.09,.09],trail.color,0,1,Math.max(0,1-trail.age/1.8))}

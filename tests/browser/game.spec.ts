@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+test.use({reducedMotion:'reduce'});
 test('holding one arrow follows the starting causeway without zigzagging',async({page})=>{
   await page.goto('/?debug');await page.getByRole('button',{name:'Begin adventure'}).click();
   await page.keyboard.down('ArrowDown');await page.waitForTimeout(650);await page.keyboard.up('ArrowDown');
@@ -13,7 +14,7 @@ test('solid portal columns block walking and the open center remains usable',asy
   expect(blocked).toBeGreaterThan(.5);
   await page.evaluate(async()=>{const {portalPoint}=await import('/src/world/island.ts');const p=portalPoint(0,0,1.5);const g=(window as any).__crystal.game;g.collected=new Set([0,1,2,3,4]);Object.assign(g.player,{x:p[0],z:p[2],vx:0,vz:0})});
   await page.keyboard.down('ArrowUp');await page.waitForTimeout(650);await page.keyboard.up('ArrowUp');
-  await expect(page.getByText('You found your way.')).toBeVisible({timeout:8000});
+  await expect(page.getByText('You found your way.')).toBeVisible({timeout:15000});
 });
 test('renders, moves, jumps, pauses, and resumes',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -40,7 +41,7 @@ test('all five pickups, portal entry, win screen, and complete reset',async({pag
   await expect(page.locator('#count')).toHaveText('5 / 5');expect(await page.evaluate(()=>(window as any).__crystal.game.state)).toBe('playing');
   await page.screenshot({path:'test-results/activated.png'});
   await page.evaluate(()=>{const g=(window as any).__crystal.game;g.player.x=0;g.player.z=0});
-  await expect(page.getByText('You found your way.')).toBeVisible({timeout:8000});
+  await expect(page.getByText('You found your way.')).toBeVisible({timeout:15000});
   await page.getByRole('button',{name:'Explore again'}).click();await expect(page.locator('#count')).toHaveText('0 / 5');
   expect(await page.evaluate(()=>{const g=(window as any).__crystal.game;return [g.life,g.shortcutTimes.size,g.state]})).toEqual([3,0,'playing']);
 });
